@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>别让天秤翻车！⚖️ 今日人生平衡挑战 | game.ht-libra.top</title>
+  <meta name="description" content="往天秤上堆叠冰美式、老板画的饼、三十年房贷、甲方第9版需求……看看你今天能稳住几件不翻车！" />
+  <meta property="og:title" content="别让天秤翻车！⚖️ 来测测你今天能撑几件" />
+  <meta property="og:description" content="魔性物理平衡小游戏，支持今日同款挑战与专属《人生失衡诊断书》海报生成。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://game.ht-libra.top/" />
+  <meta name="theme-color" content="#F7F2E8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231F1A17'/><path d='M32 14v34M18 48h28M14 24l36-4' stroke='%23E59A38' stroke-width='4.5' stroke-linecap='round'/><circle cx='17' cy='31' r='6' fill='%23F7F2E8'/><circle cx='47' cy='27' r='6' fill='%23E04A38'/></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge">⚖️</span>
+        <div class="brand-text">
+          <h1 class="brand-title">别让天秤翻车</h1>
+          <span id="daily-tag" class="brand-sub">今日同款挑战</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-dex" class="icon-btn" title="物品图鉴与战绩" aria-label="物品图鉴与战绩">
+          <span>🏆</span>
+          <span id="dex-count" class="btn-mini-label">0/22</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <a href="https://ht-libra.top/" target="_blank" rel="noopener" class="home-pill" title="访问 HT-LIBRA 主站">
+          主站 ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Mode Switcher & HUD -->
+    <section class="hud-strip">
+      <div class="mode-tabs" role="tablist">
+        <button id="tab-daily" class="mode-tab active" data-mode="daily" role="tab" aria-selected="true">
+          📅 今日同款
+        </button>
+        <button id="tab-endless" class="mode-tab" data-mode="endless" role="tab" aria-selected="false">
+          ♾️ 无尽端水
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="stat-label">已稳住</span>
+          <strong id="hud-count" class="stat-value">0</strong>
+        </div>
+        <div class="stat-pill stat-score">
+          <span class="stat-label">得分</span>
+          <strong id="hud-score" class="stat-value">0</strong>
+        </div>
+        <div class="stat-pill stat-best">
+          <span class="stat-label">最高</span>
+          <strong id="hud-best" class="stat-value">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next Queue + Current Item Strip -->
+    <section class="queue-strip">
+      <div class="current-card">
+        <span class="queue-label">当前筹码</span>
+        <div class="current-info">
+          <span id="cur-emoji" class="cur-emoji">☕</span>
+          <div class="cur-meta">
+            <span id="cur-name" class="cur-name">冰美式续命</span>
+            <span id="cur-weight" class="cur-weight">重量 1.5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="angle-gauge">
+        <div class="gauge-top">
+          <span class="queue-label">倾角警戒</span>
+          <span id="hud-angle" class="angle-val">0.0°</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gauge-fill" class="gauge-fill"></div>
+          <div class="gauge-center"></div>
+        </div>
+      </div>
+
+      <div class="next-card">
+        <span class="queue-label">下一个</span>
+        <div class="next-preview">
+          <span id="next-emoji" class="next-emoji">🐟</span>
+          <span id="next-weight" class="next-weight">1.2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Game Stage -->
+    <main id="stage-wrap" class="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Wind / Event Banner -->
+      <div id="event-banner" class="event-banner hidden">
+        <span id="event-text">💨 老板路过工位，微风吹向右方！</span>
+      </div>
+
+      <!-- Subtle First-Time Hint -->
+      <div id="hint-pill" class="hint-pill">
+        👆 左右拖动瞄准 · 松手放下（越靠边杠杆越大）
+      </div>
+
+      <!-- Start Overlay (Lightweight, Instant Play) -->
+      <div id="start-overlay" class="overlay-card">
+        <div class="overlay-badge">⚖️ LIBRA BALANCE</div>
+        <h2 class="overlay-title">别让天秤翻车！</h2>
+        <p class="overlay-desc">
+          冰美式、老板画的饼、三十年房贷、甲方第9版需求……<br />
+          把这些生活筹码稳稳放上天秤，倾斜超过 <strong>34°</strong> 或掉落即翻车！
+        </p>
+        <div class="rule-chips">
+          <span>🎯 越靠两边杠杆越猛</span>
+          <span>✨ 落稳 ±3.5° 触发端水连击</span>
+          <span>🎈 蓝色气球自带减压浮力</span>
+        </div>
+        <button id="btn-start" class="primary-btn pulse-btn">
+          开始今日挑战 🚀
+        </button>
+        <p id="start-daily-note" class="overlay-footnote">
+          全网玩家今日题目完全一致 · 翻车后生成专属诊断书
+        </p>
+      </div>
+    </main>
+
+    <!-- Game Over & Shareable Poster Modal -->
+    <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-sheet gameover-sheet">
+        <div class="sheet-header">
+          <div>
+            <span id="go-badge" class="go-badge">💥 天秤翻车了</span>
+            <h2 id="go-title" class="go-title">今日人生失衡诊断书</h2>
+          </div>
+          <button id="btn-close-go" class="close-x" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="poster-stage">
+          <img id="poster-img" class="poster-img" alt="今日人生失衡诊断书" />
+          <p class="poster-tip">👆 手机长按图片可直接保存发小红书 / 朋友圈</p>
+        </div>
+
+        <div class="go-actions">
+          <button id="btn-save-poster" class="secondary-btn">📥 下载海报图</button>
+          <button id="btn-copy-text" class="secondary-btn">📋 复制战绩文案</button>
+        </div>
+        <button id="btn-restart" class="primary-btn full-btn">🔄 不服！再来一局</button>
+      </div>
+    </div>
+
+    <!-- Collection & Stats Modal -->
+    <div id="dex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-sheet dex-sheet">
+        <div class="sheet-header">
+          <div>
+            <span class="go-badge">🏆 端水档案</span>
+            <h2 class="go-title">生活筹码图鉴</h2>
+          </div>
+          <button id="btn-close-dex" class="close-x" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="dex-summary">
+          <div class="dex-kpi">
+            <span>今日最高</span>
+            <strong id="dex-daily-best">0 件</strong>
+          </div>
+          <div class="dex-kpi">
+            <span>无尽最高</span>
+            <strong id="dex-endless-best">0 件</strong>
+          </div>
+          <div class="dex-kpi">
+            <span>累计翻车</span>
+            <strong id="dex-plays">0 次</strong>
+          </div>
+        </div>
+
+        <div id="dex-grid" class="dex-grid"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden">已复制到剪贴板</div>
+  </div>
+
+  <script src="./js/items.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/poster.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
